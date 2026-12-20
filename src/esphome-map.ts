@@ -145,28 +145,39 @@ export interface NodeSetting {
   encryptionKey: string;
 }
 
+/** How many ESPHome nodes the settings page offers: each slot is three fields. */
+export const NODE_SLOTS = 3;
+export const DEFAULT_PORT = 6053;
+
+export const slotKeys = (i: number) => ({ host: `node${i}_host`, port: `node${i}_port`, key: `node${i}_key` });
+
 /**
- * `host[:port][=key]` entries separated by commas, semicolons or newlines. The key is split
- * at the first `=` only: base64 keys end with `=` padding.
+ * Nodes from the numbered setting slots. A slot with no host is unused, whatever its port or
+ * key say; a bad slot is reported and skipped without dropping the others.
  */
-export function parseNodes(raw: string | undefined): { nodes: NodeSetting[]; errors: string[] } {
+export function parseNodes(get: (key: string) => string | undefined): { nodes: NodeSetting[]; errors: string[] } {
   const nodes: NodeSetting[] = [];
   const errors: string[] = [];
-  for (const entry of (raw ?? "").split(/[,;\n]+/).map((s) => s.trim()).filter(Boolean)) {
-    const eq = entry.indexOf("=");
-    const address = (eq === -1 ? entry : entry.slice(0, eq)).trim();
-    const encryptionKey = eq === -1 ? "" : entry.slice(eq + 1).trim();
-    const m = /^([A-Za-z0-9.-]+)(?::(\d{1,5}))?$/.exec(address);
-    const port = m?.[2] ? Number(m[2]) : 6053;
-    if (!m || port < 1 || port > 65535) {
-      errors.push(`Invalid node address "${address}"`);
+  for (let i = 1; i <= NODE_SLOTS; i++) {
+    const k = slotKeys(i);
+    const host = get(k.host)?.trim() ?? "";
+    if (!host) continue;
+    const portRaw = get(k.port)?.trim() ?? "";
+    const encryptionKey = get(k.key)?.trim() ?? "";
+    const port = portRaw ? Number(portRaw) : DEFAULT_PORT;
+    if (!/^[A-Za-z0-9.-]+$/.test(host)) {
+      errors.push(`ESPHome ${i}: invalid host "${host}"`);
+      continue;
+    }
+    if (!Number.isInteger(port) || port < 1 || port > 65535) {
+      errors.push(`ESPHome ${i}: invalid port "${portRaw}"`);
       continue;
     }
     if (encryptionKey && Buffer.from(encryptionKey, "base64").length !== 32) {
-      errors.push(`Encryption key for ${m[1]} is not 32 bytes of base64`);
+      errors.push(`ESPHome ${i}: the encryption key is not 32 bytes of base64`);
       continue;
     }
-    nodes.push({ host: m[1], port, encryptionKey });
+    nodes.push({ host, port, encryptionKey });
   }
   return { nodes, errors };
 }
