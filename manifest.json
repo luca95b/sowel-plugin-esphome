@@ -1,0 +1,20 @@
+{
+  "id": "esphome",
+  "type": "integration",
+  "name": "ESPHome",
+  "version": "0.1.0",
+  "description": "ESPHome nodes over the native API: one device per ESPHome sub-device, sensors, binary sensors, text sensors, switches, buttons and lights",
+  "icon": "Cpu",
+  "repo": "luca95b/sowel-plugin-esphome",
+  "author": "luca95b",
+  "sowelVersion": ">=1.5.1",
+  "settings": [
+    {
+      "key": "nodes",
+      "label": "ESPHome nodes",
+      "type": "password",
+      "required": true,
+      "placeholder": "host[:port]=encryption_key, comma-separated, e.g. 192.0.2.10=AbC...="
+    }
+  ]
+}
