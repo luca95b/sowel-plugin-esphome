@@ -1,3 +1,4 @@
+import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { describeEntity, parseNodes, slug, sourceDeviceId, stateValues } from "./esphome-map.js";
 
@@ -11,26 +12,33 @@ describe("slug", () => {
 });
 
 describe("parseNodes", () => {
-  it("keeps the base64 padding of the key", () => {
-    expect(parseNodes(`192.0.2.10=${KEY}`)).toEqual({
+  const from = (values: Record<string, string>) => parseNodes((k) => values[k]);
+
+  it("reads a slot, defaulting the port", () => {
+    expect(from({ node1_host: " 192.0.2.10 ", node1_key: KEY })).toEqual({
       nodes: [{ host: "192.0.2.10", port: 6053, encryptionKey: KEY }],
       errors: [],
     });
   });
 
-  it("reads several nodes, ports and plaintext nodes", () => {
-    const { nodes, errors } = parseNodes(`a.local:6054=${KEY},\n b.local ; `);
+  it("reads every filled slot and ignores a slot with no host", () => {
+    const { nodes, errors } = from({ node1_host: "a.local", node1_port: "6054", node1_key: KEY, node2_port: "6053", node3_host: "c.local" });
     expect(errors).toEqual([]);
     expect(nodes).toEqual([
       { host: "a.local", port: 6054, encryptionKey: KEY },
-      { host: "b.local", port: 6053, encryptionKey: "" },
+      { host: "c.local", port: 6053, encryptionKey: "" },
     ]);
   });
 
-  it("reports bad entries without dropping the good ones", () => {
-    const { nodes, errors } = parseNodes(`bad host=x, c.local=short, d.local:99999, e.local=${KEY}`);
-    expect(nodes.map((n) => n.host)).toEqual(["e.local"]);
-    expect(errors).toHaveLength(3);
+  it("reports bad slots without dropping the good ones", () => {
+    const { nodes, errors } = from({ node1_host: "bad host", node2_host: "b.local", node2_port: "99999", node3_host: "c.local", node3_key: "short" });
+    expect(nodes).toEqual([]);
+    expect(errors).toEqual([
+      'ESPHome 1: invalid host "bad host"',
+      'ESPHome 2: invalid port "99999"',
+      "ESPHome 3: the encryption key is not 32 bytes of base64",
+    ]);
+    expect(from({ node1_host: "x", node2_host: "e.local", node2_key: KEY }).nodes.map((n) => n.host)).toEqual(["x", "e.local"]);
   });
 });
 
@@ -80,5 +88,16 @@ describe("stateValues", () => {
   it("reports light brightness in percent", () => {
     const light = { key: 1, name: "l", supportedColorModesList: [3] };
     expect(stateValues("Light", light, "l", { state: true, brightness: 0.5 })).toEqual({ l: true, l_brightness: 50 });
+  });
+});
+
+describe("settings schema", () => {
+  it("matches manifest.json, so the store and the running plugin show the same fields", async () => {
+    const { settingsSchema } = await import("./index.js");
+    const manifest = JSON.parse(readFileSync(new URL("../manifest.json", import.meta.url), "utf8"));
+    expect(manifest.settings).toEqual(settingsSchema());
+    expect(settingsSchema().map((s) => s.key)).toEqual([
+      "node1_host", "node1_port", "node1_key", "node2_host", "node2_port", "node2_key", "node3_host", "node3_port", "node3_key",
+    ]);
   });
 });

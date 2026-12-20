@@ -6,15 +6,16 @@ both can stay connected at once (an ESP32 accepts 5 API clients by default).
 
 ## Setup
 
-Nothing to change on the node beyond the `api:` block it already has. In Sowel, set **ESPHome
-nodes** to one entry per node, comma-separated:
+Nothing to change on the node beyond the `api:` block it already has. The settings page offers
+three node slots, each with three fields:
 
-```
-192.0.2.10=<api encryption key>, otherhost.local:6053=<key>, plaintext-node.local
-```
+| Field | Value |
+| ----- | ----- |
+| **ESPHome N: host or IP** | the node's address. A slot with no host is ignored. |
+| **ESPHome N: API port** | `6053` unless the YAML sets `api: port:` |
+| **ESPHome N: API encryption key** | the `api: encryption: key:` value of the node's YAML; empty if the node has none |
 
-The key is the `api: encryption: key:` value of the node's YAML. A fixed IP is safer than a
-`.local` name: mDNS rarely crosses into a Docker container.
+A fixed IP is safer than a `.local` name: mDNS rarely crosses into a Docker container.
 
 ## What Sowel gets
 
