@@ -23,6 +23,41 @@ A fixed IP is safer than a `.local` name: mDNS rarely crosses into a Docker cont
   entities left on the node itself. Without sub-devices, every entity lands on the node's device.
 - One data point per entity, keyed by its name (`Umidità Esempio A` → `umidita_esempio_a`).
 
+To get one Sowel device per thermometer, declare a sub-device for each and point its entities at
+it with `device_id:`. For example, a Xiaomi LYWSD03MMC on the pvvx
+firmware read over BLE:
+
+```yaml
+esphome:
+  name: esphome-node
+  devices:
+    - id: thermo_bedroom
+      name: "Bedroom thermometer"
+      relation: via   # required by current ESPHome; an older one rejects it, drop it there
+
+api:
+  encryption:
+    key: "<your 32-byte base64 key>"
+
+esp32_ble_tracker:
+
+sensor:
+  - platform: pvvx_mithermometer
+    mac_address: "A4:C1:38:00:00:01"   # your sensor's MAC
+    temperature:
+      name: "Temperature"
+      device_id: thermo_bedroom
+    humidity:
+      name: "Humidity"
+      device_id: thermo_bedroom
+    battery_level:
+      name: "Battery"
+      device_id: thermo_bedroom
+```
+
+Add one `devices:` entry and one sensor block per thermometer. The `id` is what Sowel keeps the
+device by: renaming `name` later is harmless, changing `id` creates a new device.
+
 | ESPHome entity | Sowel |
 | -------------- | ----- |
 | `sensor` | number; category from `device_class` (temperature, humidity, battery, voltage, current, power, energy, pressure, illuminance → luminosity, carbon_dioxide → co2, signal_strength → rssi), else generic |
