@@ -8,7 +8,7 @@
 
 import esphome from "@2colors/esphome-native-api";
 import messages from "@2colors/esphome-native-api/lib/utils/messages.js";
-import { parseNodes, type NodeSetting } from "./esphome-map.js";
+import { DEFAULT_PORT, NODE_SLOTS, parseNodes, slotKeys, type NodeSetting } from "./esphome-map.js";
 import { EsphomeNode, type ApiConnection, type DeviceManager, type Logger, type MessageFactory } from "./esphome-node.js";
 
 interface SettingsManager {
@@ -63,7 +63,23 @@ const INTEGRATION_ID = "esphome";
 const SETTINGS_PREFIX = `integration.${INTEGRATION_ID}.`;
 const RECONNECT_MS = 30_000;
 
-const defaultConnect = (node: NodeSetting): ApiConnection =>
+/** Three fields per node slot; only the first node's host is required. Mirrored in manifest.json. */
+export function settingsSchema(): IntegrationSettingDef[] {
+  return Array.from({ length: NODE_SLOTS }, (_, n) => {
+    const i = n + 1;
+    const k = slotKeys(i);
+    return [
+      { key: k.host, label: `ESPHome ${i}: host or IP`, type: "text", required: i === 1,
+        placeholder: i === 1 ? "e.g. 192.0.2.10 or esphome-node.local" : "Leave empty if unused" },
+      { key: k.port, label: `ESPHome ${i}: API port`, type: "number", required: false,
+        defaultValue: String(DEFAULT_PORT), placeholder: String(DEFAULT_PORT) },
+      { key: k.key, label: `ESPHome ${i}: API encryption key`, type: "password", required: false,
+        placeholder: "api: encryption: key: from the node's YAML (empty if none)" },
+    ] satisfies IntegrationSettingDef[];
+  }).flat();
+}
+
+const defaultConnect =(node: NodeSetting): ApiConnection =>
   new esphome.Connection({
     host: node.host,
     port: node.port,
@@ -123,26 +139,18 @@ class EsphomePlugin implements IntegrationPlugin {
   }
 
   isConfigured(): boolean {
-    return !!this.getSetting("nodes")?.trim();
+    return Array.from({ length: NODE_SLOTS }, (_, i) => this.getSetting(slotKeys(i + 1).host)?.trim()).some(Boolean);
   }
 
   getSettingsSchema(): IntegrationSettingDef[] {
-    return [
-      {
-        key: "nodes",
-        label: "ESPHome nodes",
-        type: "password",
-        required: true,
-        placeholder: "host[:port]=encryption_key, comma-separated, e.g. 192.0.2.10=AbC...=",
-      },
-    ];
+    return settingsSchema();
   }
 
   async start(): Promise<void> {
     if (this.started) await this.stop();
     if (!this.isConfigured()) return;
 
-    const { nodes, errors } = parseNodes(this.getSetting("nodes"));
+    const { nodes, errors } = parseNodes((key) => this.getSetting(key));
     this.configErrors = errors;
     for (const e of errors) this.logger.warn({}, e);
     this.started = true;

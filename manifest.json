@@ -2,7 +2,7 @@
   "id": "esphome",
   "type": "integration",
   "name": "ESPHome",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "ESPHome nodes over the native API: one device per ESPHome sub-device, sensors, binary sensors, text sensors, switches, buttons and lights",
   "icon": "Cpu",
   "repo": "luca95b/sowel-plugin-esphome",
@@ -10,11 +10,70 @@
   "sowelVersion": ">=1.5.1",
   "settings": [
     {
-      "key": "nodes",
-      "label": "ESPHome nodes",
-      "type": "password",
+      "key": "node1_host",
+      "label": "ESPHome 1: host or IP",
+      "type": "text",
       "required": true,
-      "placeholder": "host[:port]=encryption_key, comma-separated, e.g. 192.0.2.10=AbC...="
+      "placeholder": "e.g. 192.0.2.10 or esphome-node.local"
+    },
+    {
+      "key": "node1_port",
+      "label": "ESPHome 1: API port",
+      "type": "number",
+      "required": false,
+      "defaultValue": "6053",
+      "placeholder": "6053"
+    },
+    {
+      "key": "node1_key",
+      "label": "ESPHome 1: API encryption key",
+      "type": "password",
+      "required": false,
+      "placeholder": "api: encryption: key: from the node's YAML (empty if none)"
+    },
+    {
+      "key": "node2_host",
+      "label": "ESPHome 2: host or IP",
+      "type": "text",
+      "required": false,
+      "placeholder": "Leave empty if unused"
+    },
+    {
+      "key": "node2_port",
+      "label": "ESPHome 2: API port",
+      "type": "number",
+      "required": false,
+      "defaultValue": "6053",
+      "placeholder": "6053"
+    },
+    {
+      "key": "node2_key",
+      "label": "ESPHome 2: API encryption key",
+      "type": "password",
+      "required": false,
+      "placeholder": "api: encryption: key: from the node's YAML (empty if none)"
+    },
+    {
+      "key": "node3_host",
+      "label": "ESPHome 3: host or IP",
+      "type": "text",
+      "required": false,
+      "placeholder": "Leave empty if unused"
+    },
+    {
+      "key": "node3_port",
+      "label": "ESPHome 3: API port",
+      "type": "number",
+      "required": false,
+      "defaultValue": "6053",
+      "placeholder": "6053"
+    },
+    {
+      "key": "node3_key",
+      "label": "ESPHome 3: API encryption key",
+      "type": "password",
+      "required": false,
+      "placeholder": "api: encryption: key: from the node's YAML (empty if none)"
     }
   ]
 }
