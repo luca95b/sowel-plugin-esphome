@@ -1,0 +1,23 @@
+{
+  "name": "sowel-plugin-esphome",
+  "version": "0.1.0",
+  "description": "Sowel plugin: ESPHome devices over the native API",
+  "type": "module",
+  "main": "dist/index.js",
+  "scripts": {
+    "build": "tsc",
+    "dev": "tsc --watch",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "package": "rm -rf node_modules dist && npm ci && npm test && npm run build && npm prune --omit=dev && tar czf sowel-plugin-esphome-$npm_package_version.tar.gz manifest.json package.json dist/ node_modules/ && shasum -a 256 sowel-plugin-esphome-$npm_package_version.tar.gz"
+  },
+  "dependencies": {
+    "@2colors/esphome-native-api": "1.3.8"
+  },
+  "devDependencies": {
+    "@types/node": "^22.0.0",
+    "typescript": "^5.5.0",
+    "vitest": "^2.1.9"
+  },
+  "license": "AGPL-3.0"
+}
