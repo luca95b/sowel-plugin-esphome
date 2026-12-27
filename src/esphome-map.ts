@@ -98,7 +98,7 @@ export function describeEntity(kind: EntityKind, cfg: EntityConfig, base: string
     case "Button":
       return { data: [], orders: [{ key: base, type: "boolean" }] };
     case "Light": {
-      const data: DataDef[] = [{ key: base, type: "boolean", category: "light_state" }];
+      const data: DataDef[] = [{ key: base, type: "boolean", category: "on_off_state" }];
       const orders: OrderDef[] = [{ key: base, type: "boolean", category: "light_toggle" }];
       if (lightDims(cfg)) {
         data.push({ key: `${base}_brightness`, type: "number", category: "light_brightness", unit: "%" });

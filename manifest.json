@@ -7,7 +7,7 @@
   "icon": "Cpu",
   "repo": "luca95b/sowel-plugin-esphome",
   "author": "luca95b",
-  "sowelVersion": ">=1.5.1",
+  "sowelVersion": ">=1.109.0",
   "settings": [
     {
       "key": "node1_host",
