@@ -69,7 +69,7 @@ describe("describeEntity", () => {
     expect(describeEntity("Light", { key: 1, name: "x", supportedColorModesList: [1] }, "l").orders).toHaveLength(1);
     const dim = describeEntity("Light", { key: 1, name: "x", supportedColorModesList: [3] }, "l");
     expect(dim.orders.map((o) => o.key)).toEqual(["l", "l_brightness"]);
-    expect(dim.data.map((d) => d.category)).toEqual(["light_state", "light_brightness"]);
+    expect(dim.data.map((d) => d.category)).toEqual(["on_off_state", "light_brightness"]);
   });
 });
 

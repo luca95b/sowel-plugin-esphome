@@ -65,7 +65,7 @@ device by: renaming `name` later is harmless, changing `id` creates a new device
 | `text_sensor` | text, generic |
 | `switch` | boolean data + on/off order (`toggle_power`) |
 | `button` | order (any value presses it) |
-| `light` | on/off (`light_state`, `light_toggle`), plus brightness 0–100 % when the light dims |
+| `light` | on/off (`on_off_state`, `toggle_power`), plus brightness 0–100 % when the light dims |
 
 Other kinds (cover, climate, fan, number, select, lock, …) are skipped with one log line.
 
